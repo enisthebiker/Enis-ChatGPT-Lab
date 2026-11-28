@@ -127,12 +127,34 @@ button:focus-visible, select:focus-visible, textarea:focus-visible {
     color: #718197;
     font-weight: 400;
 }
-textarea {
-    display: block;
-    width: 100%;
+.code-area {
+    display: flex;
     height: min(62vh, 650px);
     min-height: 330px;
+    overflow: hidden;
     resize: vertical;
+    background: #0d121a;
+}
+.line-numbers {
+    flex: 0 0 48px;
+    overflow: hidden;
+    padding: 16px 10px;
+    border-right: 1px solid #263244;
+    background: #111925;
+    color: #68788e;
+    text-align: right;
+    user-select: none;
+    font: 13px/1.65 Consolas, "Courier New", monospace;
+    white-space: pre;
+}
+textarea {
+    display: block;
+    flex: 1;
+    width: 0;
+    min-width: 0;
+    height: 100%;
+    min-height: 0;
+    resize: none;
     padding: 16px;
     border: 0;
     outline: none;
@@ -144,6 +166,7 @@ textarea {
 }
 textarea::placeholder { color: #637187; }
 #output { background: #111925; }
+#outputLines { background: #151f2d; }
 .status {
     min-height: 24px;
     margin: 12px 2px 0;
@@ -161,7 +184,7 @@ footer {
 @media (max-width: 760px) {
     main { padding: 14px; }
     .editors { grid-template-columns: 1fr; }
-    textarea { height: 42vh; min-height: 260px; }
+    .code-area { height: 42vh; min-height: 260px; }
     .spacer { display: none; }
     .toolbar { align-items: stretch; }
     .control-group { justify-content: space-between; }
@@ -188,8 +211,8 @@ footer {
         <div class="control-group">
             <label for="indent">Girinti</label>
             <select id="indent">
-                <option value="2">2 boşluk</option>
-                <option value="4" selected>4 boşluk</option>
+                <option value="2" selected>2 boşluk</option>
+                <option value="4">4 boşluk</option>
                 <option value="tab">Sekme (Tab)</option>
             </select>
         </div>
@@ -206,14 +229,20 @@ footer {
                 <span>GİRİŞ</span>
                 <small>Biçimlendirilecek kod</small>
             </div>
-            <textarea id="input" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Kodunu buraya yapıştır..."></textarea>
+            <div class="code-area">
+                <div class="line-numbers" id="inputLines" aria-hidden="true">1</div>
+                <textarea id="input" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Kodunu buraya yapıştır..."></textarea>
+            </div>
         </div>
         <div class="editor-panel">
             <div class="panel-heading">
                 <span>ÇIKIŞ</span>
                 <small>Biçimlendirilmiş sonuç</small>
             </div>
-            <textarea id="output" spellcheck="false" readonly placeholder="Biçimlendirilmiş kod burada görünecek..."></textarea>
+            <div class="code-area">
+                <div class="line-numbers" id="outputLines" aria-hidden="true">1</div>
+                <textarea id="output" spellcheck="false" readonly placeholder="Biçimlendirilmiş kod burada görünecek..."></textarea>
+            </div>
         </div>
     </section>
     <div id="status" class="status" role="status" aria-live="polite">Hazır. Kodunu giriş alanına yapıştırıp Biçimlendir'e tıkla.</div>
@@ -231,6 +260,21 @@ const output = document.getElementById("output");
 const language = document.getElementById("language");
 const indent = document.getElementById("indent");
 const statusBox = document.getElementById("status");
+const inputLines = document.getElementById("inputLines");
+const outputLines = document.getElementById("outputLines");
+
+function updateLineNumbers(textarea, gutter) {
+    const count = textarea.value.split("\\n").length;
+    gutter.textContent = Array.from({ length: count }, (_, i) => i + 1).join("\\n");
+}
+
+function syncLineScroll(textarea, gutter) {
+    gutter.scrollTop = textarea.scrollTop;
+}
+
+input.addEventListener("input", () => updateLineNumbers(input, inputLines));
+input.addEventListener("scroll", () => syncLineScroll(input, inputLines));
+output.addEventListener("scroll", () => syncLineScroll(output, outputLines));
 
 function showStatus(message, type = "") {
     statusBox.textContent = message;
@@ -271,6 +315,9 @@ function formatCode() {
                 throw new Error("Desteklenmeyen kod türü.");
         }
         output.value = result;
+        updateLineNumbers(output, outputLines);
+        output.scrollTop = 0;
+        syncLineScroll(output, outputLines);
         showStatus("Kod başarıyla biçimlendirildi.", "success");
     } catch (error) {
         showStatus("Biçimlendirme hatası: " + error.message, "error");
@@ -302,6 +349,9 @@ document.getElementById("useOutputBtn").addEventListener("click", () => {
     }
     input.value = output.value;
     output.value = "";
+    updateLineNumbers(input, inputLines);
+    updateLineNumbers(output, outputLines);
+    input.scrollTop = 0;
     input.focus();
     showStatus("Çıktı giriş alanına aktarıldı.", "success");
 });
@@ -309,9 +359,16 @@ document.getElementById("useOutputBtn").addEventListener("click", () => {
 document.getElementById("clearBtn").addEventListener("click", () => {
     input.value = "";
     output.value = "";
+    updateLineNumbers(input, inputLines);
+    updateLineNumbers(output, outputLines);
+    input.scrollTop = 0;
+    output.scrollTop = 0;
     input.focus();
     showStatus("Alanlar temizlendi.");
 });
+
+updateLineNumbers(input, inputLines);
+updateLineNumbers(output, outputLines);
 
 document.addEventListener("keydown", event => {
     if (event.ctrlKey && event.key === "Enter") {
