@@ -69,7 +69,7 @@ button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); o
 .CodeMirror {
     height: min(62vh, 650px);
     min-height: 330px;
-    background: #0d121a;
+    background: #030500;
     color: #dce8f7;
     font: 13px/1.65 Consolas, "Courier New", monospace;
 }
@@ -93,6 +93,15 @@ footer { padding: 10px 20px 22px; color: #718197; text-align: center; font-size:
     .spacer { display: none; }
     .toolbar { align-items: stretch; }
     .control-group { justify-content: space-between; }
+}
+  #input + .CodeMirror,
+#input ~ .CodeMirror,
+.editor-panel:first-child .CodeMirror {
+    background: #030500 !important;
+}
+
+.editor-panel:first-child .CodeMirror-gutters {
+    background: #030500 !important;
 }
 </style>
 </head>
