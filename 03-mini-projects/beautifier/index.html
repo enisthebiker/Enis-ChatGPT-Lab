@@ -108,13 +108,13 @@ footer { padding: 10px 20px 22px; color: #718197; text-align: center; font-size:
 <body>
 <header>
     <h1>🪄 Code <span>Beautifier</span></h1>
-    <p>HTML, CSS, JavaScript ve JSON kodlarını düzenle ve okunabilir hâle getir.</p>
+    <p>HTML, CSS, JavaScript ve JSON kodlarını düzenle ve okunabilir hâle getir. / Format HTML, CSS, JavaScript and JSON code for better readability.</p>
 </header>
 
 <main>
-    <section class="toolbar" aria-label="Biçimlendirme araçları">
+    <section class="toolbar" aria-label="Biçimlendirme araçları / Formatting tools">
         <div class="control-group">
-            <label for="language">Kod türü</label>
+            <label for="language">Kod türü / Language</label>
             <select id="language">
                 <option value="html">HTML</option>
                 <option value="css">CSS</option>
@@ -123,37 +123,37 @@ footer { padding: 10px 20px 22px; color: #718197; text-align: center; font-size:
             </select>
         </div>
         <div class="control-group">
-            <label for="indent">Girinti</label>
+            <label for="indent">Girinti / Indentation</label>
             <select id="indent">
-                <option value="2" selected>2 boşluk</option>
-                <option value="4">4 boşluk</option>
-                <option value="tab">Sekme (Tab)</option>
+                <option value="2" selected>2 boşluk / 2 spaces</option>
+                <option value="4">4 boşluk / 4 spaces</option>
+                <option value="tab">Sekme (Tab) / Tab</option>
             </select>
         </div>
         <span class="spacer"></span>
-        <button class="primary" id="formatBtn" type="button">✨ Biçimlendir</button>
-        <button id="copyBtn" type="button">Kopyala</button>
-        <button id="useOutputBtn" type="button">Çıktıyı girişe aktar</button>
-        <button id="clearBtn" type="button">Temizle</button>
+        <button class="primary" id="formatBtn" type="button">✨ Biçimlendir / Beautify</button>
+        <button id="copyBtn" type="button">Kopyala / Copy</button>
+        <button id="useOutputBtn" type="button">Çıktıyı girişe aktar / Move Output to Input</button>
+        <button id="clearBtn" type="button">Temizle / Clear</button>
     </section>
 
     <section class="editors">
         <div class="editor-panel">
             <div class="panel-heading">
-                <span>GİRİŞ</span>
-                <small>Biçimlendirilecek kod</small>
+                <span>GİRİŞ / INPUT</span>
+                <small>Biçimlendirilecek kod / Code to format</small>
             </div>
-            <textarea id="input" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Kodunu buraya yapıştır..."></textarea>
+            <textarea id="input" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Kodunu buraya yapıştır... / Paste your code here..."></textarea>
         </div>
         <div class="editor-panel" id="outputPanel">
             <div class="panel-heading">
-                <span>ÇIKIŞ</span>
-                <small>Biçimlendirilmiş sonuç</small>
+                <span>ÇIKIŞ / OUTPUT</span>
+                <small>Biçimlendirilmiş sonuç / Formatted result</small>
             </div>
-            <textarea id="output" spellcheck="false" readonly placeholder="Biçimlendirilmiş kod burada görünecek..."></textarea>
+            <textarea id="output" spellcheck="false" readonly placeholder="Biçimlendirilmiş kod burada görünecek... / Formatted code will appear here..."></textarea>
         </div>
     </section>
-    <div id="status" class="status" role="status" aria-live="polite">Hazır. Kodunu giriş alanına yapıştırıp Biçimlendir'e tıkla.</div>
+    <div id="status" class="status" role="status" aria-live="polite">Hazır / Ready. Kodunu giriş alanına yapıştırıp Biçimlendir'e tıkla. / Paste your code into the input area and click Beautify.</div>
 </main>
 
 <footer>Developed by Enis Baydemir · Enis ChatGPT Lab</footer>
@@ -233,7 +233,7 @@ function formatCode() {
     const code = inputEditor.getValue();
     if (!code.trim()) {
         outputEditor.setValue("");
-        showStatus("Önce giriş alanına bir kod eklemelisin.", "error");
+        showStatus("Önce giriş alanına bir kod eklemelisin. / Please enter some code in the input area first.", "error");
         return;
     }
 
@@ -260,13 +260,13 @@ function formatCode() {
                 result = JSON.stringify(JSON.parse(code), null, indentValue);
                 break;
             default:
-                throw new Error("Desteklenmeyen kod türü.");
+                throw new Error("Desteklenmeyen kod türü. / Unsupported code type.");
         }
         outputEditor.setValue(result);
         outputEditor.scrollTo(0, 0);
-        showStatus("Kod başarıyla biçimlendirildi.", "success");
+        showStatus("Kod başarıyla biçimlendirildi. / Code formatted successfully.", "success");
     } catch (error) {
-        showStatus("Biçimlendirme hatası: " + error.message, "error");
+        showStatus("Biçimlendirme hatası / Formatting error: " + error.message, "error");
     }
 }
 
@@ -275,37 +275,37 @@ document.getElementById("formatBtn").addEventListener("click", formatCode);
 document.getElementById("copyBtn").addEventListener("click", async () => {
     const result = outputEditor.getValue();
     if (!result) {
-        showStatus("Kopyalanacak bir çıktı yok.", "error");
+        showStatus("Kopyalanacak bir çıktı yok. / There is no output to copy.", "error");
         return;
     }
     try {
         await navigator.clipboard.writeText(result);
-        showStatus("Çıktı panoya kopyalandı.", "success");
+        showStatus("Çıktı panoya kopyalandı. / Output copied to clipboard.", "success");
     } catch {
         outputEditor.focus();
         outputEditor.execCommand("selectAll");
         const copied = document.execCommand("copy");
-        showStatus(copied ? "Çıktı panoya kopyalandı." : "Kopyalama başarısız oldu. Çıktıyı seçip Ctrl+C kullanabilirsin.", copied ? "success" : "error");
+        showStatus(copied ? "Çıktı panoya kopyalandı." : "Kopyalama başarısız oldu. Çıktıyı seçip Ctrl+C kullanabilirsin. / Copy failed. Select the output and press Ctrl+C.", copied ? "success" : "error");
     }
 });
 
 document.getElementById("useOutputBtn").addEventListener("click", () => {
     const result = outputEditor.getValue();
     if (!result) {
-        showStatus("Aktarılacak bir çıktı yok.", "error");
+        showStatus("Aktarılacak bir çıktı yok. / There is no output to move.", "error");
         return;
     }
     inputEditor.setValue(result);
     outputEditor.setValue("");
     inputEditor.focus();
-    showStatus("Çıktı giriş alanına aktarıldı.", "success");
+    showStatus("Çıktı giriş alanına aktarıldı. / Output moved to the input area.", "success");
 });
 
 document.getElementById("clearBtn").addEventListener("click", () => {
     inputEditor.setValue("");
     outputEditor.setValue("");
     inputEditor.focus();
-    showStatus("Alanlar temizlendi.");
+    showStatus("Alanlar temizlendi. / Fields cleared.");
 });
 
 language.addEventListener("change", updateEditorMode);
